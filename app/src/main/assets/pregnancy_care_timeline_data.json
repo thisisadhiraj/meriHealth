@@ -1,0 +1,1717 @@
+{
+  "schema_metadata": {
+    "schema_version": "1.0.0",
+    "clinical_status": "DRAFT_FOR_MEDICAL_PROFESSIONAL_REVIEW",
+    "intended_use": "Educational pregnancy tracking, timeline visualization, lifestyle guidance, and medication reminder scheduling.",
+    "medical_disclaimer": "This dataset is intended for informational and organizational purposes only and does not constitute medical diagnosis, prescription, or treatment. All medication entries and clinical recommendations must be verified by a licensed obstetrician or healthcare provider.",
+    "last_updated": "2026-12-07"
+  },
+  "user_onboarding_schema": {
+    "required_inputs": [
+      {
+        "field": "dating_method",
+        "type": "enum",
+        "options": [
+          "conception_date",
+          "last_menstrual_period_lmp",
+          "ultrasound_edd"
+        ],
+        "calculation_logic": {
+          "conception_date": "gestational_age_days = (current_date - conception_date) + 14; edd = conception_date + 266_days",
+          "last_menstrual_period_lmp": "gestational_age_days = (current_date - lmp_date); edd = lmp_date + 280_days",
+          "ultrasound_edd": "gestational_age_days = 280 - (edd - current_date)"
+        }
+      },
+      {
+        "field": "date_value",
+        "type": "ISO-8601 date (YYYY-MM-DD)"
+      }
+    ],
+    "lifestyle_and_habits": [
+      {
+        "field": "smoking_status",
+        "type": "enum",
+        "options": [
+          "never",
+          "former_quit_before_pregnancy",
+          "quit_upon_finding_out",
+          "active_smoker",
+          "vaping_nicotine",
+          "secondhand_exposure"
+        ],
+        "triggers_intervention_id": "HABIT_SMOKING"
+      },
+      {
+        "field": "alcohol_consumption",
+        "type": "enum",
+        "options": [
+          "none",
+          "consumed_before_knowing",
+          "occasional_current",
+          "regular_current"
+        ],
+        "triggers_intervention_id": "HABIT_ALCOHOL"
+      },
+      {
+        "field": "caffeine_intake_mg_per_day",
+        "type": "integer",
+        "safe_upper_limit_mg": 200,
+        "triggers_intervention_id": "HABIT_CAFFEINE"
+      },
+      {
+        "field": "exercise_level",
+        "type": "enum",
+        "options": [
+          "sedentary",
+          "light_walking_yoga",
+          "moderate_150min_week",
+          "vigorous_athlete",
+          "pelvic_rest_advised"
+        ],
+        "triggers_intervention_id": "HABIT_EXERCISE"
+      },
+      {
+        "field": "dietary_preferences",
+        "type": "array",
+        "options": [
+          "omnivore",
+          "vegetarian",
+          "vegan",
+          "pescatarian",
+          "halal",
+          "kosher",
+          "gluten_free",
+          "lactose_intolerant",
+          "gestational_diabetes_diet"
+        ]
+      },
+      {
+        "field": "pre_existing_conditions",
+        "type": "array",
+        "options": [
+          "none",
+          "hypertension",
+          "type_1_or_2_diabetes",
+          "thyroid_disorder",
+          "anemia",
+          "asthma",
+          "pcos",
+          "previous_preterm_birth",
+          "multiple_gestation_twins"
+        ]
+      }
+    ],
+    "medication_tracker_schema": {
+      "user_medications": [
+        {
+          "medication_id": "string (UUID)",
+          "medication_name": "string (e.g., Prenatal Multivitamin, Folic Acid 400mcg, Iron Bisglycinate)",
+          "category": "enum ['prenatal_vitamin', 'prescription_obgyn', 'chronic_condition_med', 'otc_approved', 'herbal_supplement']",
+          "dosage": "string (e.g., '1 tablet', '400 mcg')",
+          "frequency_type": "enum ['daily', 'twice_daily', 'three_times_daily', 'weekly', 'as_needed']",
+          "scheduled_times": [
+            "HH:MM (24-hour format, e.g., '08:00', '20:00')"
+          ],
+          "start_date": "ISO-8601 date",
+          "duration_days": "integer or null (if ongoing through delivery)",
+          "end_date": "ISO-8601 date (calculated: start_date + duration_days)",
+          "with_food_instruction": "enum ['with_meal', 'empty_stomach', 'no_restriction', 'avoid_dairy_calcium_2hrs']",
+          "timeline_display": {
+            "show_on_vertical_timeline": true,
+            "timeline_node_type": "MEDICATION_EVENT",
+            "icon": "pill_reminder"
+          },
+          "alarm_settings": {
+            "alarm_enabled": true,
+            "global_setting_override_key": "settings.notifications.medication_alarms_enabled",
+            "sound_profile": "gentle_chime",
+            "snooze_minutes": 10,
+            "allow_disable_in_settings": true
+          }
+        }
+      ]
+    }
+  },
+  "habit_and_lifestyle_interventions": {
+    "HABIT_SMOKING": {
+      "active_smoker_or_vaping": {
+        "severity": "HIGH_PRIORITY_CLINICAL_ALERT",
+        "medical_impact": "Nicotine and carbon monoxide restrict uteroplacental blood flow, increasing risks of fetal growth restriction (IUGR), placental abruption, preterm birth, and low birth weight.",
+        "actionable_guidance": [
+          "Consult your OB/GYN immediately about evidence-based smoking cessation programs safe in pregnancy.",
+          "Avoid nicotine replacement therapy (patches/gum) unless explicitly prescribed by your physician.",
+          "Eliminate indoor secondhand smoke exposure at home and work."
+        ]
+      },
+      "quit_upon_finding_out": {
+        "severity": "POSITIVE_REINFORCEMENT",
+        "medical_impact": "Stopping smoking early in pregnancy rapidly restores oxygen delivery to the placenta and reduces preterm birth risk toward baseline.",
+        "actionable_guidance": [
+          "Maintain smoke-free environments and identify stress triggers.",
+          "Inform your care provider so they can log your quit date."
+        ]
+      }
+    },
+    "HABIT_ALCOHOL": {
+      "any_current_intake": {
+        "severity": "HIGH_PRIORITY_CLINICAL_ALERT",
+        "medical_impact": "No amount or type of alcohol is proven safe at any stage of pregnancy. Alcohol crosses the placenta freely and can cause Fetal Alcohol Spectrum Disorders (FASD).",
+        "actionable_guidance": [
+          "Discontinue all alcohol consumption immediately.",
+          "Substitute with sparkling water, pasteurized juices, or non-alcoholic herbal infusions approved for pregnancy.",
+          "Speak openly with your healthcare provider if you need support stopping."
+        ]
+      },
+      "consumed_before_knowing": {
+        "severity": "REASSURANCE_AND_ACTION",
+        "medical_impact": "Many pregnancies involve accidental exposure prior to a positive test. Stopping immediately once pregnancy is recognized is the most protective step.",
+        "actionable_guidance": [
+          "Abstain completely from today onward and share exact dates/amounts with your OB/GYN at your first prenatal visit."
+        ]
+      }
+    },
+    "HABIT_CAFFEINE": {
+      "over_200mg": {
+        "severity": "MODERATE_GUIDANCE",
+        "medical_impact": "High maternal caffeine intake (>200 mg/day) is associated with increased risk of miscarriage and lower birth weight due to slow fetal caffeine clearance.",
+        "actionable_guidance": [
+          "Cap total daily caffeine at 200 mg (roughly one 12-oz cup of brewed coffee).",
+          "Account for hidden caffeine in black/green tea, sodas, energy drinks, and dark chocolate."
+        ]
+      }
+    },
+    "HABIT_EXERCISE": {
+      "general_guidelines": {
+        "recommended_target": "150 minutes per week of moderate-intensity aerobic activity (e.g., brisk walking, swimming, stationary cycling, prenatal yoga) spread across at least 3 days, plus daily pelvic floor (Kegel) exercises.",
+        "contraindicated_activities": [
+          "Contact sports (ice hockey, soccer, basketball)",
+          "High fall-risk activities (skiing, horseback riding, outdoor cycling on uneven terrain)",
+          "Scuba diving (risk of fetal decompression sickness)",
+          "Hot yoga / hot Pilates (risk of maternal hyperthermia)",
+          "Supine exercises lying flat on the back after Week 20 (aortocaval compression)"
+        ],
+        "stop_exercise_warning_signs": [
+          "Vaginal bleeding or fluid leakage",
+          "Dizziness, faintness, or shortness of breath before exertion",
+          "Chest pain or severe headache",
+          "Regular painful uterine contractions",
+          "Calf pain or swelling"
+        ]
+      }
+    }
+  },
+  "daily_nutrition_and_medication_baseline": {
+    "universal_food_safety_rules": {
+      "foods_to_avoid": [
+        {
+          "item": "High-mercury fish (shark, swordfish, king mackerel, tilefish, bigeye tuna)",
+          "reason": "Neurodevelopmental toxicity to fetal brain"
+        },
+        {
+          "item": "Raw or undercooked fish/shellfish (sushi, raw oysters)",
+          "reason": "Risk of Listeria, Vibrio, and parasites"
+        },
+        {
+          "item": "Unpasteurized milk, soft cheeses (brie, feta, queso fresco unless labeled pasteurized), and unpasteurized juices",
+          "reason": "Risk of Listeria monocytogenes infection"
+        },
+        {
+          "item": "Raw or undercooked meats, poultry, and eggs (runny yolks, homemade Caesar dressing)",
+          "reason": "Risk of Toxoplasmosis and Salmonella"
+        },
+        {
+          "item": "Unheated deli meats and hot dogs",
+          "reason": "Must be heated until steaming hot (74°C / 165°F) to kill Listeria"
+        },
+        {
+          "item": "Unwashed raw sprouts and unwashed produce",
+          "reason": "E. coli and Listeria contamination risk"
+        }
+      ],
+      "key_daily_micronutrients": [
+        {
+          "nutrient": "Folic Acid / Folate",
+          "daily_target": "400 - 800 mcg",
+          "role": "Prevents neural tube defects (spina bifida, anencephaly)",
+          "food_sources": [
+            "Lentils",
+            "Spinach",
+            "Fortified grains",
+            "Black beans",
+            "Avocado"
+          ]
+        },
+        {
+          "nutrient": "Iron",
+          "daily_target": "27 mg",
+          "role": "Supports expanded maternal blood volume and fetal oxygen delivery",
+          "food_sources": [
+            "Lean red meat",
+            "Spinach",
+            "Pumpkin seeds",
+            "Tofu",
+            "Chickpeas (pair with Vitamin C)"
+          ]
+        },
+        {
+          "nutrient": "Calcium",
+          "daily_target": "1000 mg",
+          "role": "Fetal bone and tooth mineralization",
+          "food_sources": [
+            "Pasteurized yogurt",
+            "Milk",
+            "Fortified plant milk",
+            "Sardines with bones",
+            "Bok choy"
+          ]
+        },
+        {
+          "nutrient": "DHA / Omega-3",
+          "daily_target": "200 - 300 mg",
+          "role": "Fetal brain and retinal development",
+          "food_sources": [
+            "Low-mercury salmon",
+            "Sardines",
+            "Walnuts",
+            "Chia seeds",
+            "Algal DHA supplement"
+          ]
+        },
+        {
+          "nutrient": "Choline",
+          "daily_target": "450 mg",
+          "role": "Neural tube closure and fetal hippocampal memory development",
+          "food_sources": [
+            "Whole cooked eggs (yolks)",
+            "Soybeans",
+            "Lean chicken",
+            "Broccoli"
+          ]
+        },
+        {
+          "nutrient": "Iodine",
+          "daily_target": "220 mcg",
+          "role": "Maternal and fetal thyroid hormone synthesis",
+          "food_sources": [
+            "Iodized salt",
+            "Dairy products",
+            "Cod",
+            "Eggs"
+          ]
+        }
+      ]
+    },
+    "standard_medication_reference_notes": [
+      {
+        "medication_type": "Prenatal Vitamin with Folic Acid",
+        "typical_timing": "Once daily with a meal (often evening if morning sickness is present)",
+        "clinical_note": "Standard baseline supplementation starting preconception through lactation."
+      },
+      {
+        "medication_type": "Elemental Iron Supplement (if prescribed for anemia)",
+        "typical_timing": "On an empty stomach or with Vitamin C (orange juice); separate by at least 2 hours from calcium, dairy, tea, coffee, or antacids",
+        "clinical_note": "Calcium and tannins inhibit non-heme iron absorption."
+      },
+      {
+        "medication_type": "Low-Dose Aspirin (81 mg) - Only if prescribed by OB/GYN",
+        "typical_timing": "Usually initiated between Weeks 12 and 16 at bedtime for preeclampsia risk reduction in high-risk patients",
+        "clinical_note": "Do not initiate without explicit physician order."
+      }
+    ]
+  },
+  "weekly_timeline": [
+    {
+      "week": 1,
+      "trimester": 1,
+      "stage_title": "Pre-conception / Menstrual Phase",
+      "fetal_biometrics": {
+        "approximate_length": "0 mm (Unfertilized oocyte)",
+        "size_comparison": "Poppy seed (follicle)"
+      },
+      "fetal_development": [
+        "Menstrual shedding occurs as the uterine lining resets.",
+        "Follicle-stimulating hormone (FSH) stimulates ovarian follicles to mature an egg."
+      ],
+      "maternal_body_changes": [
+        "Cramping",
+        "Menstrual bleeding",
+        "Fatigue"
+      ],
+      "what_mother_should_do_now": [
+        "Start taking a daily prenatal vitamin containing at least 400 mcg folic acid.",
+        "Log your Last Menstrual Period (LMP) date accurately.",
+        "Eliminate alcohol, tobacco, and recreational substances."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Folate-rich leafy greens (spinach, kale)",
+          "Whole grains and lentils",
+          "Lean proteins and iron-rich foods to replenish menstrual loss"
+        ],
+        "hydration_target_liters": 2.3
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin with 400-800 mcg Folic Acid"
+      ]
+    },
+    {
+      "week": 2,
+      "trimester": 1,
+      "stage_title": "Ovulation & Fertilization Window",
+      "fetal_biometrics": {
+        "approximate_length": "0.1 - 0.2 mm (Zygote)",
+        "size_comparison": "Grain of salt"
+      },
+      "fetal_development": [
+        "Estrogen peaks, thickening the endometrium.",
+        "Ovulation releases a mature egg into the fallopian tube; fertilization occurs within 12-24 hours of ovulation, forming a single-cell zygote."
+      ],
+      "maternal_body_changes": [
+        "Mild pelvic twinge (mittelschmerz)",
+        "Increased clear cervical mucus",
+        "Heightened sense of smell"
+      ],
+      "what_mother_should_do_now": [
+        "Continue daily prenatal vitamins.",
+        "Maintain balanced hydration and moderate physical activity.",
+        "Avoid high-mercury fish and unpasteurized foods."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Wild-caught low-mercury salmon",
+          "Eggs (choline source)",
+          "Berries and antioxidant-rich vegetables"
+        ],
+        "hydration_target_liters": 2.3
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin with Folic Acid"
+      ]
+    },
+    {
+      "week": 3,
+      "trimester": 1,
+      "stage_title": "Blastocyst Formation & Implantation",
+      "fetal_biometrics": {
+        "approximate_length": "0.2 - 0.5 mm (Blastocyst)",
+        "size_comparison": "Pinhead"
+      },
+      "fetal_development": [
+        "The fertilized egg divides rapidly into a blastocyst (~100 cells) while traveling to the uterus.",
+        "Around days 6-10 post-fertilization, the blastocyst implants into the uterine wall, triggering hCG production."
+      ],
+      "maternal_body_changes": [
+        "Light implantation spotting (pink/brown)",
+        "Mild uterine cramping",
+        "Early breast tenderness"
+      ],
+      "what_mother_should_do_now": [
+        "Avoid NSAIDs (like ibuprofen) and unapproved medications.",
+        "Keep caffeine under 200 mg per day.",
+        "Ensure adequate sleep (7-9 hours)."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Avocado and walnuts (healthy fats)",
+          "Fortified whole-grain cereals",
+          "Steamed broccoli and citrus fruits"
+        ],
+        "hydration_target_liters": 2.3
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin with Folic Acid"
+      ]
+    },
+    {
+      "week": 4,
+      "trimester": 1,
+      "stage_title": "Embryonic Disc & Positive Pregnancy Test",
+      "fetal_biometrics": {
+        "approximate_length": "1 - 2 mm",
+        "size_comparison": "Poppy seed"
+      },
+      "fetal_development": [
+        "Implantation completes; trophoblast cells begin forming the primitive placenta and yolk sac.",
+        "The embryo differentiates into three germ layers (ectoderm, mesoderm, endoderm) that will form all organs."
+      ],
+      "maternal_body_changes": [
+        "Missed menstrual period",
+        "Swollen, tender breasts",
+        "Fatigue and mood shifts",
+        "Frequent urination"
+      ],
+      "what_mother_should_do_now": [
+        "Take a home pregnancy test.",
+        "Schedule your first prenatal appointment (typically between weeks 6-10).",
+        "Review all current prescription medications with your doctor."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Small, frequent meals to stabilize blood sugar",
+          "Ginger tea or vitamin B6-rich bananas if mild nausea starts",
+          "Pasteurized Greek yogurt for calcium"
+        ],
+        "hydration_target_liters": 2.3
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin with Folic Acid",
+        "Verify chronic medications with OB/GYN"
+      ]
+    },
+    {
+      "week": 5,
+      "trimester": 1,
+      "stage_title": "Neural Tube & Primitive Heart Tube",
+      "fetal_biometrics": {
+        "approximate_length": "2 - 3 mm",
+        "size_comparison": "Apple seed"
+      },
+      "fetal_development": [
+        "The neural tube (future brain and spinal cord) begins forming and closing.",
+        "A primitive S-shaped heart tube forms and begins rhythmic contractions around day 22 post-conception."
+      ],
+      "maternal_body_changes": [
+        "Pronounced fatigue",
+        "Morning sickness (nausea with or without vomiting)",
+        "Food aversions or cravings"
+      ],
+      "what_mother_should_do_now": [
+        "Prioritize folic acid intake daily as neural tube closure occurs this week.",
+        "Stay hydrated with small sips of water throughout the day.",
+        "Avoid cat litter boxes (Toxoplasmosis risk)."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Dry crackers or toast before getting out of bed",
+          "Lentil soup and spinach",
+          "Citrus fruits (oranges, kiwis) for Vitamin C"
+        ],
+        "hydration_target_liters": 2.3
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin with Folic Acid"
+      ]
+    },
+    {
+      "week": 6,
+      "trimester": 1,
+      "stage_title": "Cardiac Activity & Limb Buds",
+      "fetal_biometrics": {
+        "approximate_length": "4 - 6 mm (CRL)",
+        "size_comparison": "Sweet pea"
+      },
+      "fetal_development": [
+        "Cardiac activity (~100-120 bpm) is often detectable on transvaginal ultrasound.",
+        "Neural tube closes; arm and leg buds, optic vesicles (eyes), and inner ear structures appear."
+      ],
+      "maternal_body_changes": [
+        "Nausea and heightened smell sensitivity",
+        "Bloating and slowed digestion",
+        "Increased urination"
+      ],
+      "what_mother_should_do_now": [
+        "Eat small meals every 2-3 hours to prevent an empty stomach from worsening nausea.",
+        "Rest when fatigued; progesterone levels are rising rapidly.",
+        "Avoid hot tubs and saunas."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Baked sweet potatoes (beta-carotene)",
+          "Chickpeas and hummus",
+          "Cold fruit smoothies if warm food smells trigger nausea"
+        ],
+        "hydration_target_liters": 2.3
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin",
+        "Ask OB/GYN about Vitamin B6 (pyridoxine) if nausea is disruptive"
+      ]
+    },
+    {
+      "week": 7,
+      "trimester": 1,
+      "stage_title": "Rapid Brain Neurogenesis",
+      "fetal_biometrics": {
+        "approximate_length": "9 - 13 mm (CRL)",
+        "size_comparison": "Blueberry"
+      },
+      "fetal_development": [
+        "Brain hemispheres grow rapidly, generating ~100 new neurons per minute.",
+        "Hands and feet begin forming paddle-like structures; umbilical cord blood vessels are clearly established."
+      ],
+      "maternal_body_changes": [
+        "Persistent nausea/vomiting",
+        "Excess salivation (ptyalism)",
+        "Breast enlargement and darkening areolas"
+      ],
+      "what_mother_should_do_now": [
+        "Track hydration; contact your doctor if you cannot keep liquids down for 24 hours (hyperemesis gravidarum check).",
+        "Wear a supportive bra.",
+        "Continue light walking if energy permits."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Oatmeal with chia seeds",
+          "Lean turkey or tofu",
+          "Watermelon and cucumber for hydration"
+        ],
+        "hydration_target_liters": 2.3
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 8,
+      "trimester": 1,
+      "stage_title": "Webbed Fingers & Facial Features",
+      "fetal_biometrics": {
+        "approximate_length": "14 - 20 mm (CRL)",
+        "size_comparison": "Kidney bean"
+      },
+      "fetal_development": [
+        "Webbed fingers and toes are distinct; elbows and knees bend.",
+        "Upper lip, nose tip, and eyelids are forming; the embryonic tail recedes."
+      ],
+      "maternal_body_changes": [
+        "Fatigue",
+        "Constipation due to progesterone slowing gut motility",
+        "Mild cramping as the uterus expands to the size of an orange"
+      ],
+      "what_mother_should_do_now": [
+        "Attend your first prenatal visit (blood typing, CBC, rubella/hepatitis/HIV screening, dating ultrasound).",
+        "Increase dietary fiber gradually to combat constipation.",
+        "Discuss family genetic history with your provider."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Prunes, pears, and berries (soluble/insoluble fiber)",
+          "Cooked spinach and eggs",
+          "Almonds and pumpkin seeds"
+        ],
+        "hydration_target_liters": 2.3
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 9,
+      "trimester": 1,
+      "stage_title": "Transition to Fetal Period",
+      "fetal_biometrics": {
+        "approximate_length": "22 - 30 mm (CRL)",
+        "size_comparison": "Grape"
+      },
+      "fetal_development": [
+        "All essential organ structures have begun forming.",
+        "Heart valves develop and all four cardiac chambers are formed; tiny muscles allow involuntary micro-movements."
+      ],
+      "maternal_body_changes": [
+        "Emotional fluctuations",
+        "Nausea peaking around weeks 9-10",
+        "Nasal congestion (pregnancy rhinitis)"
+      ],
+      "what_mother_should_do_now": [
+        "Discuss first-trimester genetic screening options (NIPT / cell-free DNA available from week 10, or nuchal translucency ultrasound).",
+        "Use saline nasal spray for congestion instead of oral decongestants."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Pasteurized cottage cheese",
+          "Brown rice and black beans",
+          "Ginger-infused water"
+        ],
+        "hydration_target_liters": 2.3
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 10,
+      "trimester": 1,
+      "stage_title": "Official Fetal Stage & Vital Organs Functioning",
+      "fetal_biometrics": {
+        "approximate_length": "31 - 40 mm (CRL)",
+        "size_comparison": "Kumquat"
+      },
+      "fetal_development": [
+        "The embryo officially becomes a fetus; highest risk window for major congenital structural malformations closes.",
+        "Kidneys begin producing urine; liver produces red blood cells; fingernails and tooth buds form."
+      ],
+      "maternal_body_changes": [
+        "Visible blue veins on chest and abdomen (increased blood volume)",
+        "Round ligament twinges",
+        "Gradual easing of peak hCG"
+      ],
+      "what_mother_should_do_now": [
+        "Eligible starting this week for Non-Invasive Prenatal Testing (NIPT) blood draw if desired.",
+        "Stay consistent with dental hygiene (pregnancy gingivitis is common)."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Sardines or low-mercury trout (DHA + Calcium)",
+          "Edamame and quinoa",
+          "Bell peppers and strawberries"
+        ],
+        "hydration_target_liters": 2.3
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 11,
+      "trimester": 1,
+      "stage_title": "Fetal Swallowing & Yolk Sac Regression",
+      "fetal_biometrics": {
+        "approximate_length": "41 - 50 mm (CRL)",
+        "size_comparison": "Fig"
+      },
+      "fetal_development": [
+        "Fetus opens and closes fists, swallows amniotic fluid, and kicks.",
+        "The placenta takes over primary hormone production as the yolk sac regresses."
+      ],
+      "maternal_body_changes": [
+        "Bloating and gas",
+        "Hair and nail growth changes",
+        "Slightly improved energy for some"
+      ],
+      "what_mother_should_do_now": [
+        "Schedule Nuchal Translucency (NT) ultrasound between weeks 11 and 13+6 if elected.",
+        "Include daily pelvic floor (Kegel) exercises."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Lentil curry or bean stew",
+          "Hard-boiled eggs",
+          "Fortified orange juice (calcium + vitamin D)"
+        ],
+        "hydration_target_liters": 2.3
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 12,
+      "trimester": 1,
+      "stage_title": "Reflexes & Digestive Peristalsis",
+      "fetal_biometrics": {
+        "approximate_length": "54 - 61 mm (CRL)",
+        "size_comparison": "Lime"
+      },
+      "fetal_development": [
+        "Fetal reflexes develop: fingers curl, toes flex, and mouth makes sucking motions.",
+        "Intestines move fully from the umbilical cord into the fetal abdominal cavity."
+      ],
+      "maternal_body_changes": [
+        "Uterus rises above the pubic bone (reduced bladder pressure)",
+        "Dizziness when standing quickly",
+        "Skin pigmentation changes (linea nigra)"
+      ],
+      "what_mother_should_do_now": [
+        "Stand up slowly from sitting/lying positions to prevent orthostatic dizziness.",
+        "If high-risk for preeclampsia, ask your OB/GYN whether low-dose aspirin (81 mg) should be started now."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Grilled chicken breast with roasted vegetables",
+          "Greek yogurt with walnuts",
+          "Whole-wheat toast with avocado"
+        ],
+        "hydration_target_liters": 2.3
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin",
+        "Low-dose Aspirin 81mg (ONLY if prescribed by physician)"
+      ]
+    },
+    {
+      "week": 13,
+      "trimester": 1,
+      "stage_title": "Vocal Cords & Fingerprints",
+      "fetal_biometrics": {
+        "approximate_length": "67 - 74 mm (CRL)",
+        "size_comparison": "Peach"
+      },
+      "fetal_development": [
+        "Unique fingerprints form on fetal fingertips; vocal cords develop.",
+        "The placenta is fully functional, delivering oxygen, nutrients, and removing waste."
+      ],
+      "maternal_body_changes": [
+        "End of first trimester; nausea typically subsides",
+        "Return of appetite and energy",
+        "Increased vaginal discharge (normal leukorrhea)"
+      ],
+      "what_mother_should_do_now": [
+        "Celebrate completing the first trimester.",
+        "Transition into regular moderate exercise (150 mins/week) if cleared by your doctor.",
+        "Begin moisturizing abdomen/hips for skin comfort."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Balanced meals with lean protein, complex carbs, and healthy fats",
+          "Salmon with asparagus and brown rice",
+          "Fresh apples with peanut butter"
+        ],
+        "hydration_target_liters": 2.3
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 14,
+      "trimester": 2,
+      "stage_title": "Facial Expressions & Lanugo",
+      "fetal_biometrics": {
+        "approximate_length": "85 - 90 mm (CRL)",
+        "size_comparison": "Lemon"
+      },
+      "fetal_development": [
+        "Fetus can squint, frown, and grimace using developed facial muscles.",
+        "Fine, downy hair called lanugo begins covering the body to help regulate temperature."
+      ],
+      "maternal_body_changes": [
+        "Increased energy ('second trimester honeymoon')",
+        "Increased appetite",
+        "Mild round ligament pain"
+      ],
+      "what_mother_should_do_now": [
+        "Focus on nutrient-dense whole foods rather than 'eating for two' (only ~340 extra kcal/day needed in Trimester 2).",
+        "Schedule second-trimester prenatal checkup."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Spinach and feta (pasteurized) omelet",
+          "Quinoa salad with chickpeas",
+          "Pumpkin seeds (iron and zinc)"
+        ],
+        "hydration_target_liters": 2.7
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 15,
+      "trimester": 2,
+      "stage_title": "Light Sensitivity & Skeletal Ossification",
+      "fetal_biometrics": {
+        "approximate_length": "10 - 11 cm (CRL)",
+        "size_comparison": "Apple"
+      },
+      "fetal_development": [
+        "Eyelids remain fused, but the fetus can sense bright light outside the abdomen.",
+        "Bones are actively hardening (ossifying) and becoming visible on ultrasound."
+      ],
+      "maternal_body_changes": [
+        "Bleeding gums when brushing",
+        "Nasal stuffiness",
+        "Slight pregnancy glow from increased blood flow"
+      ],
+      "what_mother_should_do_now": [
+        "Book a routine dental cleaning and exam.",
+        "Ensure daily calcium intake reaches 1,000 mg.",
+        "Sleep on your side (left side preferred for optimal uterine blood flow)."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Calcium-rich foods: milk, yogurt, tofu, bok choy",
+          "Lean beef or lentils for iron",
+          "Oranges and kiwi"
+        ],
+        "hydration_target_liters": 2.7
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 16,
+      "trimester": 2,
+      "stage_title": "Auditory Ossicles & Coordinated Limb Movements",
+      "fetal_biometrics": {
+        "approximate_length": "11.5 - 12 cm (CRL)",
+        "size_comparison": "Avocado"
+      },
+      "fetal_development": [
+        "Tiny bones in the middle ear harden; the fetus begins hearing maternal heartbeat and digestive sounds.",
+        "Eyes make slow side-to-side movements; circulatory system pumps ~25 quarts of blood daily."
+      ],
+      "maternal_body_changes": [
+        "First subtle flutters of fetal movement ('quickening'), especially in second+ pregnancies",
+        "Lower backache"
+      ],
+      "what_mother_should_do_now": [
+        "Discuss quad screen / maternal serum AFP test (typically offered weeks 15-20) if not already covered by NIPT.",
+        "Use supportive footwear and avoid prolonged standing."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Baked cod or trout (iodine and DHA)",
+          "Sweet potato and black bean tacos",
+          "Almonds and dried apricots"
+        ],
+        "hydration_target_liters": 2.7
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 17,
+      "trimester": 2,
+      "stage_title": "Brown Fat Deposition & Umbilical Thickening",
+      "fetal_biometrics": {
+        "approximate_length": "13 cm (CRL)",
+        "size_comparison": "Pear"
+      },
+      "fetal_development": [
+        "Adipose (brown fat) begins forming beneath the skin to support post-birth thermoregulation.",
+        "The umbilical cord grows thicker and stronger to support rapid fetal growth."
+      ],
+      "maternal_body_changes": [
+        "Increased appetite",
+        "Vivid dreams",
+        "Occasional sciatic nerve twinges"
+      ],
+      "what_mother_should_do_now": [
+        "Schedule your mid-pregnancy anatomy ultrasound (typically performed between weeks 18 and 22).",
+        "Practice prenatal stretching or swimming to relieve back tension."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Eggs and lean poultry (choline + protein)",
+          "Steamed broccoli and carrots",
+          "Whole-grain pasta with tomato-lentil sauce"
+        ],
+        "hydration_target_liters": 2.7
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 18,
+      "trimester": 2,
+      "stage_title": "Myelin Sheath Formation & Yawning",
+      "fetal_biometrics": {
+        "approximate_length": "14 cm (CRL)",
+        "size_comparison": "Bell pepper"
+      },
+      "fetal_development": [
+        "Myelin begins insulating nerve fibers, speeding up neural signaling.",
+        "Fetus yawns, hiccups, and practices breathing movements with amniotic fluid."
+      ],
+      "maternal_body_changes": [
+        "More distinct fetal kicks/flutters",
+        "Lower blood pressure (watch for dizziness)",
+        "Swelling in feet at the end of the day"
+      ],
+      "what_mother_should_do_now": [
+        "Elevate feet when resting and stay well hydrated.",
+        "Avoid lying flat on your back for extended periods starting around weeks 18-20."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Potassium-rich foods (bananas, sweet potatoes, avocados) to reduce cramping",
+          "Sardines or salmon",
+          "Oats with berries"
+        ],
+        "hydration_target_liters": 2.7
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 19,
+      "trimester": 2,
+      "stage_title": "Vernix Caseosa & Sensory Brain Areas",
+      "fetal_biometrics": {
+        "approximate_length": "15 cm (CRL)",
+        "size_comparison": "Mango"
+      },
+      "fetal_development": [
+        "A protective, creamy coating called vernix caseosa forms over fetal skin to prevent chapping in amniotic fluid.",
+        "Brain regions dedicated to smell, taste, hearing, vision, and touch are actively specializing."
+      ],
+      "maternal_body_changes": [
+        "Round ligament pain (sharp brief pains in groin/lower abdomen when changing positions)",
+        "Skin darkening (melasma)"
+      ],
+      "what_mother_should_do_now": [
+        "Wear broad-spectrum mineral sunscreen daily to prevent melasma.",
+        "Move slowly when rolling over in bed or standing up."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Iron-rich meals paired with Vitamin C (e.g., lean beef stir-fry with bell peppers)",
+          "Pasteurized kefir or yogurt",
+          "Walnuts and chia seeds"
+        ],
+        "hydration_target_liters": 2.7
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 20,
+      "trimester": 2,
+      "stage_title": "Halfway Milestone & Anatomy Scan Window",
+      "fetal_biometrics": {
+        "approximate_length": "25.6 cm (Head-to-Heel)",
+        "size_comparison": "Banana"
+      },
+      "fetal_development": [
+        "Halfway through pregnancy! Fetal hair and eyebrows are visible.",
+        "All major organs and cardiac structures can be evaluated in detail on the Level II anatomy ultrasound."
+      ],
+      "maternal_body_changes": [
+        "Fundus (top of uterus) reaches the level of your belly button",
+        "Consistent daily fetal movements",
+        "Leg cramps at night"
+      ],
+      "what_mother_should_do_now": [
+        "Complete your 20-week anatomy ultrasound.",
+        "Stop any supine (flat-on-back) floor exercises; use a wedge pillow if needed.",
+        "Stretch calves before bed to prevent nocturnal leg cramps."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Magnesium-rich foods (pumpkin seeds, spinach, black beans, dark chocolate)",
+          "Grilled salmon and quinoa",
+          "Hydrating fruits and vegetables"
+        ],
+        "hydration_target_liters": 2.7
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 21,
+      "trimester": 2,
+      "stage_title": "Bone Marrow Blood Production & Taste Buds",
+      "fetal_biometrics": {
+        "approximate_length": "26.7 cm (Head-to-Heel)",
+        "size_comparison": "Carrot"
+      },
+      "fetal_development": [
+        "Fetal bone marrow takes over red blood cell production from the liver and spleen.",
+        "Taste buds are functional; the fetus swallows amniotic fluid flavored by maternal diet."
+      ],
+      "maternal_body_changes": [
+        "Braxton Hicks contractions (irregular, painless uterine tightening) may start",
+        "Increased appetite",
+        "Stretch marks appearing"
+      ],
+      "what_mother_should_do_now": [
+        "Eat a diverse range of healthy flavors—research suggests prenatal exposure shapes infant taste acceptance.",
+        "Differentiate Braxton Hicks (irregular, eases with rest/hydration) from true preterm labor signs."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Colorful vegetables, herbs, and spices",
+          "Lentil and vegetable soup",
+          "Greek yogurt with flaxseeds"
+        ],
+        "hydration_target_liters": 2.7
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 22,
+      "trimester": 2,
+      "stage_title": "Grip Strength & Pancreatic Development",
+      "fetal_biometrics": {
+        "approximate_length": "27.8 cm (Head-to-Heel)",
+        "size_comparison": "Papaya"
+      },
+      "fetal_development": [
+        "Fetus has a strong grasp reflex and touches its face and umbilical cord.",
+        "The pancreas develops steadily to produce insulin and digestive enzymes."
+      ],
+      "maternal_body_changes": [
+        "Mild ankle/foot swelling (edema)",
+        "Protruding belly button",
+        "Increased lumbar curve"
+      ],
+      "what_mother_should_do_now": [
+        "Monitor swelling: mild gradual foot swelling is normal, but sudden severe swelling in face/hands warrants immediate blood pressure check.",
+        "Consider a maternity support belt if experiencing lower back strain."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Lean protein with every meal to stabilize blood glucose",
+          "Steamed greens, eggs, and whole-grain toast",
+          "Water (2.3 - 3 liters daily)"
+        ],
+        "hydration_target_liters": 2.7
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 23,
+      "trimester": 2,
+      "stage_title": "Lung Surfactant Preparation & Rapid Hearing",
+      "fetal_biometrics": {
+        "approximate_length": "28.9 cm (Head-to-Heel)",
+        "size_comparison": "Grapefruit"
+      },
+      "fetal_development": [
+        "Lung blood vessels develop rapidly and alveolar cells prepare to produce surfactant.",
+        "Fetus responds to loud external noises and recognizes familiar voices."
+      ],
+      "maternal_body_changes": [
+        "Shortness of breath during exertion as uterus pushes upward",
+        "Bleeding gums",
+        "Heartburn/acid reflux"
+      ],
+      "what_mother_should_do_now": [
+        "Talk, read, or play music near your belly.",
+        "Eat smaller, more frequent meals and avoid lying down immediately after eating to reduce reflux."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Oatmeal, bananas, and non-citrus fruits (gentle on reflux)",
+          "Baked chicken and brown rice",
+          "Almonds"
+        ],
+        "hydration_target_liters": 2.7
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 24,
+      "trimester": 2,
+      "stage_title": "Threshold of Fetal Viability & Alveoli Formation",
+      "fetal_biometrics": {
+        "approximate_length": "30 cm (Head-to-Heel)",
+        "size_comparison": "Ear of corn"
+      },
+      "fetal_development": [
+        "Milestone: 24 weeks marks the clinical threshold of fetal viability with intensive neonatal care.",
+        "Inner ear balance mechanisms are fully developed; lungs form tiny air sacs (alveoli)."
+      ],
+      "maternal_body_changes": [
+        "Glucose screening window opens (weeks 24-28)",
+        "Itchy abdominal skin",
+        "Lower back fatigue"
+      ],
+      "what_mother_should_do_now": [
+        "Schedule your 1-hour Oral Glucose Tolerance Test (OGTT) for gestational diabetes screening between weeks 24 and 28.",
+        "Learn the warning signs of preterm labor (regular contractions >4-6/hr, pelvic pressure, watery discharge)."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "High-fiber, low-glycemic complex carbohydrates (barley, oats, legumes)",
+          "Salmon or sardines",
+          "Leafy greens and eggs"
+        ],
+        "hydration_target_liters": 2.7
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 25,
+      "trimester": 2,
+      "stage_title": "Capillary Network & Fat Accumulation",
+      "fetal_biometrics": {
+        "approximate_length": "34.6 cm (Head-to-Heel)",
+        "size_comparison": "Rutabaga"
+      },
+      "fetal_development": [
+        "Capillaries form under the skin, giving the fetus a pinkish hue.",
+        "Fetus establishes distinct sleep-wake cycles, often becoming most active when you lie down to rest."
+      ],
+      "maternal_body_changes": [
+        "Hemorrhoids or constipation",
+        "Snoring or nasal congestion",
+        "Restless legs at night"
+      ],
+      "what_mother_should_do_now": [
+        "Maintain high fiber and fluid intake to prevent hemorrhoids.",
+        "Ask your provider to check ferritin/hemoglobin levels (usually checked alongside the glucose screen)."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Prunes, berries, chia pudding, and whole grains",
+          "Iron-rich beans and lean meats",
+          "Vitamin C-rich bell peppers"
+        ],
+        "hydration_target_liters": 2.7
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin",
+        "Iron supplement if prescribed based on lab results"
+      ]
+    },
+    {
+      "week": 26,
+      "trimester": 2,
+      "stage_title": "Eyelids Open & Lung Surfactant Production",
+      "fetal_biometrics": {
+        "approximate_length": "35.6 cm (Head-to-Heel)",
+        "size_comparison": "Scallion bunch"
+      },
+      "fetal_development": [
+        "Eyelids begin opening after being fused since week 11; the fetus can blink.",
+        "Lung cells actively secrete surfactant, a substance essential for keeping air sacs inflated after birth."
+      ],
+      "maternal_body_changes": [
+        "Rib cage soreness from fetal kicks",
+        "Slightly elevated blood pressure back toward pre-pregnancy baseline",
+        "Sleep disturbances"
+      ],
+      "what_mother_should_do_now": [
+        "Complete your gestational diabetes screening (24-28 weeks) and Rh antibody screen if Rh-negative.",
+        "Use a body pillow between your knees to align hips during sleep."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Balanced protein + fiber snacks (apple slices with almond butter)",
+          "Pasteurized cottage cheese and tomatoes",
+          "Lentils and brown rice"
+        ],
+        "hydration_target_liters": 2.7
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 27,
+      "trimester": 2,
+      "stage_title": "Brain Wave Activity & End of Trimester 2",
+      "fetal_biometrics": {
+        "approximate_length": "36.6 cm (Head-to-Heel)",
+        "size_comparison": "Head of cauliflower"
+      },
+      "fetal_development": [
+        "Brain tissue develops characteristic grooves and ridges; REM sleep brain waves are detectable.",
+        "Fetus weighs around 875-900 grams (~2 lbs) and practices rhythmic breathing motions."
+      ],
+      "maternal_body_changes": [
+        "End of second trimester",
+        "Frequent urination returns as fetus grows heavier",
+        "Leg cramps"
+      ],
+      "what_mother_should_do_now": [
+        "Prepare for your third trimester visits (moving to every 2 weeks from week 28 onward).",
+        "Discuss the Tdap vaccine (recommended between weeks 27 and 36) with your OB/GYN."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Calcium and magnesium-rich foods",
+          "Wild salmon, walnuts, and eggs",
+          "Hydrating broths and water"
+        ],
+        "hydration_target_liters": 2.7
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 28,
+      "trimester": 3,
+      "stage_title": "Third Trimester Begins & Kick Counting",
+      "fetal_biometrics": {
+        "approximate_length": "37.6 cm (Head-to-Heel)",
+        "size_comparison": "Eggplant"
+      },
+      "fetal_development": [
+        "Fetus can turn its head toward a bright light source outside the uterus.",
+        "Fat layers continue smoothing out wrinkled skin; survival rates outside the womb exceed 90% with NICU support."
+      ],
+      "maternal_body_changes": [
+        "Third trimester fatigue",
+        "Heartburn and shortness of breath",
+        "Pelvic pressure"
+      ],
+      "what_mother_should_do_now": [
+        "Begin daily fetal kick counts: track time to feel 10 distinct movements (kicks, rolls, flutters) within 2 hours during an active window.",
+        "Receive Tdap vaccine (weeks 27-36) and RhoGAM injection if Rh-negative.",
+        "Increase daily caloric intake by ~450 kcal above pre-pregnancy baseline."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Nutrient-dense snacks: Greek yogurt, nuts, boiled eggs",
+          "Iron-rich spinach and lean meats",
+          "Small frequent meals to prevent heartburn"
+        ],
+        "hydration_target_liters": 3.0
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin",
+        "Tdap immunization (clinical visit)"
+      ]
+    },
+    {
+      "week": 29,
+      "trimester": 3,
+      "stage_title": "Bone Calcium Demand & Muscle Tone",
+      "fetal_biometrics": {
+        "approximate_length": "38.6 cm (Head-to-Heel)",
+        "size_comparison": "Butternut squash"
+      },
+      "fetal_development": [
+        "Fetal bones absorb ~250 mg of calcium daily from maternal stores to harden.",
+        "Head grows larger to accommodate rapid brain expansion; kicks feel stronger and more deliberate."
+      ],
+      "maternal_body_changes": [
+        "Constipation and hemorrhoids",
+        "Varicose veins in legs",
+        "Sciatica"
+      ],
+      "what_mother_should_do_now": [
+        "Ensure 1,000 mg/day of dietary/supplemental calcium so your own bone density is protected.",
+        "Research childbirth education, breastfeeding, and infant CPR classes."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Pasteurized milk, yogurt, calcium-set tofu, sardines",
+          "High-fiber legumes and oats",
+          "Plenty of water"
+        ],
+        "hydration_target_liters": 3.0
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 30,
+      "trimester": 3,
+      "stage_title": "Lanugo Shedding & Brain Volume Surge",
+      "fetal_biometrics": {
+        "approximate_length": "39.9 cm (Head-to-Heel)",
+        "size_comparison": "Large cabbage"
+      },
+      "fetal_development": [
+        "Brain surface folds deepen dramatically, increasing cortical surface area.",
+        "Fetus begins shedding fine lanugo hair as subcutaneous white fat takes over insulation."
+      ],
+      "maternal_body_changes": [
+        "Increased fatigue and trouble finding comfortable sleep positions",
+        "Swelling in ankles",
+        "Braxton Hicks contractions"
+      ],
+      "what_mother_should_do_now": [
+        "Pre-register at your chosen hospital or birthing center.",
+        "Start drafting your birth preferences and postpartum support plan."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "DHA-rich low-mercury fish (salmon, trout)",
+          "Avocado, olive oil, and walnuts",
+          "Complex carbs (quinoa, sweet potatoes)"
+        ],
+        "hydration_target_liters": 3.0
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 31,
+      "trimester": 3,
+      "stage_title": "Five Senses Active & Rapid Weight Gain",
+      "fetal_biometrics": {
+        "approximate_length": "41.1 cm (Head-to-Heel)",
+        "size_comparison": "Coconut"
+      },
+      "fetal_development": [
+        "All five senses are functioning; pupils constrict and dilate in response to light.",
+        "Fetus enters a phase of rapid weight gain (~200-250g per week)."
+      ],
+      "maternal_body_changes": [
+        "Leaky colostrum from breasts",
+        "Shortness of breath",
+        "Frequent urination"
+      ],
+      "what_mother_should_do_now": [
+        "Keep performing daily kick counts; contact your provider immediately if movement decreases noticeably.",
+        "Review pediatricians in your area."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Lean proteins (chicken, fish, tofu, lentils)",
+          "Vitamin C fruits and iron-rich vegetables",
+          "Small evening meals to aid sleep"
+        ],
+        "hydration_target_liters": 3.0
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 32,
+      "trimester": 3,
+      "stage_title": "Fingernails Complete & Fetal Positioning",
+      "fetal_biometrics": {
+        "approximate_length": "42.4 cm (Head-to-Heel)",
+        "size_comparison": "Jicama"
+      },
+      "fetal_development": [
+        "Fingernails reach the tips of the fingers; toenails are fully formed.",
+        "Many fetuses settle into a head-down (cephalic) presentation around this week."
+      ],
+      "maternal_body_changes": [
+        "Prenatal visits shift to every 2 weeks",
+        "Heartburn",
+        "Pelvic girdle discomfort"
+      ],
+      "what_mother_should_do_now": [
+        "Pack your hospital bag (ID, insurance, comfortable clothes, phone charger, newborn outfit, installed car seat).",
+        "Ask your provider to confirm fetal presentation (head-down vs. breech)."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Oatmeal with chia and berries",
+          "Steamed greens, eggs, and whole-grain bread",
+          "Herbal teas safe in pregnancy (peppermint, ginger)"
+        ],
+        "hydration_target_liters": 3.0
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 33,
+      "trimester": 3,
+      "stage_title": "Fetal Immune Antibodies & Skull Pliability",
+      "fetal_biometrics": {
+        "approximate_length": "43.7 cm (Head-to-Heel)",
+        "size_comparison": "Pineapple"
+      },
+      "fetal_development": [
+        "Maternal antibodies (IgG) actively cross the placenta, giving the baby passive immunity for its first months of life.",
+        "Skull bones remain soft and separated by fontanelles to allow safe passage through the birth canal."
+      ],
+      "maternal_body_changes": [
+        "Overheating easily",
+        "Clumsiness due to shifted center of gravity",
+        "Strong fetal rolls and jabs"
+      ],
+      "what_mother_should_do_now": [
+        "Discuss Group B Streptococcus (GBS) screening scheduled between weeks 36 and 37.",
+        "Practice perineal massage if recommended by your provider (starting weeks 34-35)."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Zinc and antioxidant-rich foods (pumpkin seeds, berries, beans)",
+          "Salmon and roasted vegetables",
+          "2.5+ liters of water daily"
+        ],
+        "hydration_target_liters": 3.0
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 34,
+      "trimester": 3,
+      "stage_title": "Central Nervous System & Lung Maturation",
+      "fetal_biometrics": {
+        "approximate_length": "45 cm (Head-to-Heel)",
+        "size_comparison": "Cantaloupe"
+      },
+      "fetal_development": [
+        "Central nervous system and lungs are nearly mature; babies born at 34 weeks typically do very well.",
+        "Vernix caseosa thickens to protect skin in the final weeks."
+      ],
+      "maternal_body_changes": [
+        "Fatigue returning",
+        "Blurred vision (if mild from fluid retention, mention to OB; if sudden with headache, seek urgent care)",
+        "Pelvic pressure"
+      ],
+      "what_mother_should_do_now": [
+        "Know preeclampsia red flags: severe headache, visual changes (spots/flashing lights), upper right abdominal pain, or sudden facial/hand swelling.",
+        "Finalize childcare/pet care plans for labor day."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Potassium-rich foods (bananas, spinach, sweet potatoes)",
+          "Lean proteins and whole grains",
+          "Pasteurized yogurt"
+        ],
+        "hydration_target_liters": 3.0
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 35,
+      "trimester": 3,
+      "stage_title": "Kidney & Liver Maturity & Tight Quarters",
+      "fetal_biometrics": {
+        "approximate_length": "46.2 cm (Head-to-Heel)",
+        "size_comparison": "Honeydew melon"
+      },
+      "fetal_development": [
+        "Kidneys are fully developed and the liver can process waste products.",
+        "Physical space in the uterus is tight, so movements feel more like strong rolls and stretches than big somersaults."
+      ],
+      "maternal_body_changes": [
+        "Increased urinary frequency",
+        "Rib pressure",
+        "Braxton Hicks becoming more noticeable"
+      ],
+      "what_mother_should_do_now": [
+        "Confirm your car seat installation at a certified inspection station.",
+        "Review hospital triage instructions: when to call vs. when to go in (5-1-1 contraction rule, water breaking, bleeding)."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Easy-to-digest nutrient-dense meals",
+          "Dates (some studies suggest 6 dates/day from week 36 may support cervical ripening—ask OB first, especially if diabetic)",
+          "Hydrating foods"
+        ],
+        "hydration_target_liters": 3.0
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 36,
+      "trimester": 3,
+      "stage_title": "Weekly Prenatal Visits & GBS Screening",
+      "fetal_biometrics": {
+        "approximate_length": "47.4 cm (Head-to-Heel)",
+        "size_comparison": "Romaine lettuce head"
+      },
+      "fetal_development": [
+        "Fetus sheds most remaining lanugo and vernix, swallowing them into the gut to form meconium (first stool).",
+        "Baby may 'drop' (engage) lower into the maternal pelvis ('lightening')."
+      ],
+      "maternal_body_changes": [
+        "Easier breathing if baby drops, paired with increased pelvic/bladder pressure",
+        "Weekly OB/GYN appointments begin",
+        "Nesting instinct"
+      ],
+      "what_mother_should_do_now": [
+        "Complete Group B Strep (GBS) vaginal/rectal swab test (weeks 36-37).",
+        "Confirm fetal presentation via exam or bedside ultrasound.",
+        "Rest and conserve energy."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Balanced complex carbs and protein for sustained energy",
+          "Iron-rich foods to prepare for delivery blood loss",
+          "Plenty of water"
+        ],
+        "hydration_target_liters": 3.0
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 37,
+      "trimester": 3,
+      "stage_title": "Early Term Milestone",
+      "fetal_biometrics": {
+        "approximate_length": "48.6 cm (Head-to-Heel)",
+        "size_comparison": "Swiss chard bunch"
+      },
+      "fetal_development": [
+        "Milestone: 37 weeks is officially 'Early Term.' Organ systems are capable of functioning independently outside the womb.",
+        "Fetus practices inhaling/exhaling amniotic fluid, thumb sucking, and grasping."
+      ],
+      "maternal_body_changes": [
+        "Increased vaginal mucus / loss of mucus plug (may be blood-tinged 'bloody show')",
+        "Pelvic heaviness",
+        "Lower backache"
+      ],
+      "what_mother_should_do_now": [
+        "Keep your phone charged and hospital bag by the door.",
+        "Continue daily kick counts until delivery."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Light, frequent meals",
+          "Whole grains, lean proteins, fruits, and vegetables",
+          "Electrolyte-balanced hydration"
+        ],
+        "hydration_target_liters": 3.0
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 38,
+      "trimester": 3,
+      "stage_title": "Full Organ Readiness & Vocal Cord Strength",
+      "fetal_biometrics": {
+        "approximate_length": "49.8 cm (Head-to-Heel)",
+        "size_comparison": "Leek"
+      },
+      "fetal_development": [
+        "Vocal cords and respiratory muscles are ready for baby's first cry.",
+        "Fat stores reach ~15% of total body weight to maintain body temperature after birth."
+      ],
+      "maternal_body_changes": [
+        "Cervical softening/effacement",
+        "Lightning crotch (brief sharp nerve zings in pelvis)",
+        "Swollen feet"
+      ],
+      "what_mother_should_do_now": [
+        "Review pain management options (epidural, nitrous oxide, hydrotherapy, breathing techniques) with your partner/support person.",
+        "Stay hydrated and take short gentle walks."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Slow-release energy foods (oats, nuts, yogurt, eggs)",
+          "Dates (if approved by provider)",
+          "Water and herbal teas"
+        ],
+        "hydration_target_liters": 3.0
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 39,
+      "trimester": 3,
+      "stage_title": "Full Term Milestone",
+      "fetal_biometrics": {
+        "approximate_length": "50.7 cm (Head-to-Heel)",
+        "size_comparison": "Mini watermelon"
+      },
+      "fetal_development": [
+        "Milestone: 39 weeks is officially 'Full Term.' Brain and lung maturation continue at peak efficiency.",
+        "Placenta continues supplying antibodies and nutrients."
+      ],
+      "maternal_body_changes": [
+        "Stronger Braxton Hicks contractions",
+        "Pelvic pressure",
+        "Restlessness or fatigue"
+      ],
+      "what_mother_should_do_now": [
+        "Monitor contractions: time frequency (start-to-start) and duration.",
+        "Contact your provider immediately if amniotic membranes rupture (clear/pink fluid gush or trickle) or if fetal movement slows."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Light, easily digestible meals (soups, toast, fruit, lean protein) in case early labor begins",
+          "Consistent hydration"
+        ],
+        "hydration_target_liters": 3.0
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 40,
+      "trimester": 3,
+      "stage_title": "Estimated Due Date (EDD)",
+      "fetal_biometrics": {
+        "approximate_length": "51.2 cm (Head-to-Heel)",
+        "size_comparison": "Small pumpkin"
+      },
+      "fetal_development": [
+        "Average full-term newborn weighs ~3.4 kg (7.5 lbs) and measures ~51 cm.",
+        "Skull bones remain flexible for delivery; reflexes (rooting, sucking, Moro startle) are fully intact."
+      ],
+      "maternal_body_changes": [
+        "Anticipation and physical heaviness",
+        "Cervical dilation/effacement",
+        "Mucus plug discharge"
+      ],
+      "what_mother_should_do_now": [
+        "Attend your 40-week prenatal visit; discuss biophysical profile (BPP) or non-stress test (NST) monitoring if pregnancy goes past due date.",
+        "Stay calm, rest, and keep tracking kick counts."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Light, nutritious snacks and continuous hydration"
+        ],
+        "hydration_target_liters": 3.0
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 41,
+      "trimester": 3,
+      "stage_title": "Late Term & Post-Dates Monitoring",
+      "fetal_biometrics": {
+        "approximate_length": "51.7 cm (Head-to-Heel)",
+        "size_comparison": "Watermelon"
+      },
+      "fetal_development": [
+        "Fetus continues growing slightly; nails and hair may be quite long at birth.",
+        "Placental function and amniotic fluid volume are closely monitored by your care team."
+      ],
+      "maternal_body_changes": [
+        "Pelvic pressure",
+        "Braxton Hicks or prodromal labor contractions"
+      ],
+      "what_mother_should_do_now": [
+        "Complete twice-weekly fetal surveillance (Non-Stress Tests and Amniotic Fluid Index ultrasound).",
+        "Discuss labor induction timing and methods with your OB/GYN."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Nutrient-dense, light meals and hydration"
+        ],
+        "hydration_target_liters": 3.0
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin"
+      ]
+    },
+    {
+      "week": 42,
+      "trimester": 3,
+      "stage_title": "Post-Term Milestone",
+      "fetal_biometrics": {
+        "approximate_length": "52 cm (Head-to-Heel)",
+        "size_comparison": "Jackfruit"
+      },
+      "fetal_development": [
+        "Milestone: 42 weeks is 'Post-Term.' Vernix has mostly shed, so skin may appear slightly dry or peeling at birth.",
+        "Because placental efficiency declines after 41-42 weeks, medical induction is standardly recommended."
+      ],
+      "maternal_body_changes": [
+        "Readiness for delivery",
+        "Close clinical supervision"
+      ],
+      "what_mother_should_do_now": [
+        "Follow your OB/GYN's scheduled induction plan to ensure safe delivery for both mother and baby."
+      ],
+      "nutrition_and_food_today": {
+        "recommended_foods": [
+          "Follow hospital/provider fasting or light-liquid guidelines prior to induction"
+        ],
+        "hydration_target_liters": 3.0
+      },
+      "baseline_medications_and_supplements": [
+        "Prenatal multivitamin (per hospital protocol)"
+      ]
+    }
+  ]
+}
